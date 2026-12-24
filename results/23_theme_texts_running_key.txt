@@ -1,0 +1,9 @@
+# python3 checks/runkey_theme_texts.py
+# 2026-12-24T15:14Z
+
+weltzeituhr_de               10582 letters  best  7/24  (vig-PKA-CAZ key via x offset 4846)
+weltzeituhr_de (reversed)    10582 letters  best  7/24  (beau-PAZ-CKA key via x offset 2803)
+wiki_kryptos                 36390 letters  best  7/24  (vig-PAZ-CKA key via x offset 20294)
+wiki_kryptos (reversed)      36390 letters  best  8/24  (vig-PKA-CKA key via x offset 27176)
+
+threshold 12/24; chance tops out about 9/24 at this scale (see results/10)

@@ -1,6 +1,6 @@
 # Kryptos K4: a documented search
 
-*Status as of 2026-09-29. No solution found. This document records what the 24 publicly released
+*Status as of 2026-12-24. No solution found. This document records what the 24 publicly released
 plaintext letters rule out, how each claim was tested, and what they cannot decide.*
 
 ## 1. What is known
@@ -113,6 +113,7 @@ the search can find an example of that family.
 | K1, K2, K3 plaintexts, the whole carved left side, the tableau; forward and reversed; every offset; 8 families | **Eliminated** | `02` |
 | K1–K3 solutions with an *unknown* alphabet on one side (any of 26!); carved spellings, corrected spellings, K2's pre-2006 ending "IDBYROWS", and the carved K1–K3 ciphertext | **Eliminated.** 141k tests, 0 survivors, where chance survival is about 26⁻¹¹ each. | `18` |
 | Carter's *The Tomb of Tut-ankh-Amen* vols 1–3 (source of K3), King James Bible, Declaration, Constitution, Bill of Rights, Poe vol 1, a 1923 Tutankhamen account; 8 families; tolerant of OCR errors and typos | **No signal.** 149M offsets; best 9/24 key letters, which chance reaches about 36 times at this scale. A planted Carter key with 2 typos scores 22/24. | `10` |
+| The German *Weltzeituhr (Alexanderplatz)* and English *Kryptos* Wikipedia articles (both already in `data/`), forward and reversed, 8 families | **No signal.** Best 8/24, below the 9/24 chance reaches above. | `23` |
 
 ### C. Transposition combined with a repeating tableau key
 
@@ -163,6 +164,13 @@ letter group with all 24 clues.
 ciphertexts reach (−4.8 to −5.5, 16–22 clues). **No hidden Quagmire I/II at the proven settings.**
 (Evidence `16`.)
 
+**The still-open periods.** The same annealing, run at the Quagmire III/IV periods the 24 clues
+leave satisfiable (III Beaufort 23; IV 19, 23, 24) with K4 beside two random ciphertexts and CRIBW
+pushing the cribs, gives K4 no edge: at IV 23 and 24 a random string reaches all 24 cribs and a
+better English score than K4. The logged candidates show why — the annealer makes EAST NORTHEAST
+and BERLIN CLOCK surface with English-looking filler on random text as readily as on K4, so a
+crib-bearing "candidate" is no evidence. (Evidence `25`.)
+
 **Not informative:** two free alphabets at length 8 (planted recovery only 38–61/97; the method
 produces English-looking nonsense), Quagmire II at 20+, Quagmire I at 26.
 
@@ -190,6 +198,10 @@ Earlier, 52 theme words (WELTZEITUHR, BERLINWALL, EGYPT, COMPASSROSE, DELIVER, �
 every open position against repeating keys of length 27–48. That gave 23 survivors against 109
 expected by chance, and none held 4+ constraints (evidence `19`).
 
+Words tied to Sanborn's 2025 remarks (URANIA, the 1989 dates, the Wende slogan WIRSINDDASVOLK, the
+1997-renamed clock cities LENINGRAD/ALMATY/PRESSBURG, …) were dragged the same way at periods
+27–48: 8 survivors against 35 expected by chance, none holding 4+ constraints (evidence `24`).
+
 ## 6. What remains open, and why
 
 Every classical single-layer cipher that 24 letters can test is eliminated, along with every
@@ -204,7 +216,9 @@ transposition-plus-repeating-key combination searched. What remains falls into c
   written down and searched.
 - **Keys from sources not tried.** Running keys from other texts, or from the World Clock's city
   names. There's no reliable per-face list, and the 1997 renovation changed the names, so today's
-  clock isn't the one Sanborn saw in 1990.
+  clock isn't the one Sanborn saw in 1990. The two on-theme texts the repo already holds — the
+  German Weltzeituhr article and the English Kryptos article — have now been tried as running keys
+  and show no signal (`23`); a 1990-accurate World Clock face-list is still unsourced.
 - **Not yet searched:** transposition searches with typo tolerance, keyed double columnar, route
   ciphers other than columns and rotations, fractionation on a 6×6 square.
 

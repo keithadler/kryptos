@@ -1,0 +1,27 @@
+# python3 drag.py URANIA MAUER DDR NOVEMBER OCTOBER NINETEEN EIGHTYNINE GETHSEMANE WIRSINDDASVOLK ERICHJOHN PRAGUE PRESSBURG LENINGRAD ALMATY KIEV JERUSALEM TELAVIV DATELINE MERIDIAN TIMEZONE SOLARSYSTEM
+# 2026-12-24T15:14Z
+
+word               place   tests  surv  expect  strongest survivors (start 1-based, family, period, constraints)
+URANIA                58   10208     0    3.33  -
+MAUER                 61   10712     0    4.35  -
+DDR                   67   11696     0    9.62  -
+NOVEMBER              53    9328     0    0.13  -
+OCTOBER               56    9856     0    1.16  -
+NINETEEN              52    9152     0    0.13  -
+EIGHTYNINE            47    8272     0    0.02  -
+GETHSEMANE            47    8272     0    0.02  -
+WIRSINDDASVOLK        34    5984     0    0.00  -
+ERICHJOHN             49    8624     0    0.04  -
+PRAGUE                59   10376     0    3.66  -
+PRESSBURG             49    8624     0    0.04  -
+LENINGRAD             49    8624     0    0.04  -
+ALMATY                58   10208     0    3.33  -
+KIEV                  65   11376     8    6.97  -
+JERUSALEM             49    8624     0    0.04  -
+TELAVIV               56    9856     0    1.15  -
+DATELINE              53    9328     0    0.46  -
+MERIDIAN              52    9152     0    0.13  -
+TIMEZONE              54    9504     0    0.46  -
+SOLARSYSTEM           43    7568     0    0.00  -
+
+TOTAL observed 8 vs expected by chance 35.1

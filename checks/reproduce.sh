@@ -25,6 +25,8 @@ run 13_quagmire_I_II_any_alphabet         python3 mixedalpha.py
 run 17_layer_two                          python3 layer2.py 26
 run 18_k1k3_running_key_masked            python3 runkey_mixed.py
 run 19_guessed_words_periods_27-48        python3 drag.py
+run 23_theme_texts_running_key            python3 checks/runkey_theme_texts.py
+run 24_newest_hint_words                  "python3 drag.py URANIA MAUER DDR NOVEMBER OCTOBER NINETEEN EIGHTYNINE GETHSEMANE WIRSINDDASVOLK ERICHJOHN PRAGUE PRESSBURG LENINGRAD ALMATY KIEV JERUSALEM TELAVIV DATELINE MERIDIAN TIMEZONE SOLARSYSTEM"
 if [[ -d data/running_keys ]]; then
   run 10_running_key_outside_texts        python3 runkey.py
 else
@@ -36,4 +38,5 @@ if [[ "$1" == "--long" ]]; then
   run 14_quagmire_III_IV_python           python3 quag34.py
   run 15_quagmire_random_calibration      python3 checks/calib_quag.py
   run 16_annealing_k4_and_random          checks/run_sa_k4.sh
+  run 25_annealing_candidates             python3 checks/anneal_candidates.py
 fi
