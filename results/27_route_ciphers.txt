@@ -1,0 +1,18 @@
+# python3 route.py
+# 2026-12-24T15:42Z
+
+4135 distinct route permutations x 8 families x periods 1-26 x key before/after
+
+survivors by constraint count (constraints = independent crib checks the test made):
+  c= 1: K4  1637   random mean  1553.92   chance  1576.31
+  c= 2: K4    10   random mean    15.42   chance    14.05
+  c= 3: K4     1   random mean     2.67   chance     2.78
+  c= 4: K4     0   random mean     0.00   chance     0.04
+  c= 5: K4     0   random mean     0.00   chance     0.01
+
+strongest K4 survivors:
+   (3, 'rowfill dim=31 spiral_cw flip=0 rev=1 inv=1', 'A', 'vig-PKA-CAZ', 25)
+   (2, 'rowfill dim=45 colsnake flip=0 rev=1 inv=0', 'A', 'beau-PAZ-CKA', 25)
+   (2, 'rowfill dim=38 spiral_ccw flip=0 rev=1 inv=0', 'A', 'beau-PAZ-CAZ', 22)
+   (2, 'rowfill dim=38 antidiag flip=0 rev=0 inv=0', 'A', 'beau-PKA-CKA', 26)
+   (2, 'rowfill dim=37 diag flip=0 rev=0 inv=0', 'A', 'beau-PAZ-CAZ', 22)

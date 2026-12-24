@@ -1,0 +1,7 @@
+# python3 bifid6.py
+# 2026-12-24T15:43Z
+
+selftest: 12/12 planted 6x6 Bifid ciphers not refuted
+
+standard output: K4 over 324 (period, offset) cases: UNSAT 324, SAT 0, timeout 0;  random ciphertexts SAT 0/1080 (every 6th case)
+swapped  output: K4 over 324 (period, offset) cases: UNSAT 324, SAT 0, timeout 0;  random ciphertexts SAT 0/1080 (every 6th case)

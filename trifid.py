@@ -37,7 +37,20 @@ def equalities(ct, per, off):
     return eqs
 
 
-def solve(eqs, limit=200000):
+def solve(eqs, limit=200000, D=3, cap=9, ncoord=3):
+    """Is there a cell assignment satisfying the equalities? (True / False / None = timed out)
+
+    Variables are (symbol, coordinate) pairs, each with a value 0..D-1. Equal variables are merged,
+    then we backtrack over class values, requiring distinct coordinate tuples for distinct symbols
+    and at most `cap` symbols per value per coordinate. Trifid: D=3, cap=9, ncoord=3; the 6x6
+    Bifid (bifid6.py) reuses this with D=6, cap=6, ncoord=2.
+
+    Symmetry breaking is value precedence only (the next class may take 0..largest used + 1). That
+    is sound because the system's one symmetry is a single permutation of values applied to every
+    class at once. An earlier version also fixed a class to 0 when it was the first to touch a
+    coordinate, which is not a symmetry once classes mix coordinates (they do); rerunning every case
+    with this solver changed no verdict (SEARCH.md section D).
+    """
     parent = {}
 
     def find(a):
@@ -52,62 +65,49 @@ def solve(eqs, limit=200000):
         if ra != rb:
             parent[ra] = rb
     letters = sorted({v[0] for e in eqs for v in e})
-    # classes and which (letter, coord) belong to each
     cls = {}
     for L in letters:
-        for t in range(3):
+        for t in range(ncoord):
             cls.setdefault(find((L, t)), []).append((L, t))
-    # a class spanning two coordinates of the same letter is fine; one spanning coord t of two
-    # letters forces those letters equal on t. Identical triples -> UNSAT immediately.
-    trip = {L: tuple(find((L, t)) for t in range(3)) for L in letters}
-    if len(set(trip.values())) < len(trip):
+    # two symbols whose every coordinate sits in the same class are forced into one cell: UNSAT
+    tup = {L: tuple(find((L, t)) for t in range(ncoord)) for L in letters}
+    if len(set(tup.values())) < len(tup):
         return False, len(eqs)
     order = sorted(cls, key=lambda c: -len(cls[c]))
     val = {}
+    cnt = [[0] * D for _ in range(ncoord)]
     steps = [0]
 
     def consistent():
-        seen = {}
+        seen = set()
         for L in letters:
-            tv = tuple(val.get(trip[L][t]) for t in range(3))
+            tv = tuple(val.get(tup[L][t]) for t in range(ncoord))
             if None not in tv:
                 if tv in seen:
                     return False
-                seen[tv] = L
-        for t in range(3):
-            cnt = [0, 0, 0]
-            for c, v in val.items():
-                cnt[v] += sum(1 for (L, tt) in cls[c] if tt == t)
-            if max(cnt) > 9:
-                return False
-        return True
+                seen.add(tv)
+        return all(max(row) <= cap for row in cnt)
 
-    touched = [0, 0, 0]   # how many assigned classes touch each coordinate
-
-    def bt(k):
+    def bt(k, maxv):
         steps[0] += 1
         if steps[0] > limit:
             raise TimeoutError
         if k == len(order):
             return True
         c = order[k]
-        coords = {t for (_, t) in cls[c]}
-        # symmetry: values within one coordinate are interchangeable, so the first class touching
-        # an untouched coordinate (and only that coordinate) may be fixed to 0
-        choices = [0] if len(coords) == 1 and touched[next(iter(coords))] == 0 else [0, 1, 2]
-        for t in coords:
-            touched[t] += 1
-        for v in choices:
+        for v in range(min(D, maxv + 2)):
             val[c] = v
-            if consistent() and bt(k + 1):
+            for (_, t) in cls[c]:
+                cnt[t][v] += 1
+            if consistent() and bt(k + 1, max(maxv, v)):
                 return True
+            for (_, t) in cls[c]:
+                cnt[t][v] -= 1
             del val[c]
-        for t in coords:
-            touched[t] -= 1
         return False
 
     try:
-        return bt(0), len(eqs)
+        return bt(0, -1), len(eqs)
     except TimeoutError:
         return None, len(eqs)
 

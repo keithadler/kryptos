@@ -227,6 +227,73 @@ for seed in range(2):
             bad += trifid.solve(trifid.equalities(ct, per, off))[0] is not True
 check("Trifid, random cubes, several periods and offsets", bad == 0, f"{tot - bad}/{tot}")
 
+# ------------------------------------------------------------------ 6x6 Bifid (bifid6.py)
+import bifid6
+bad = tot = 0
+rnd = random.Random(300)
+for swapped in (False, True):
+    for per, off in ((5, 0), (8, 3), (13, 0), (97, 0)):
+        pt, _ = fake_pt(400 + tot)
+        ct = bifid6.encrypt(pt, per, bifid6.random_square(rnd), off, swapped)
+        tot += 1
+        bad += bifid6.solve(bifid6.equalities(ct, per, off, swapped), limit=3_000_000)[0] is not True
+check("6x6 Bifid, random squares, both output conventions, several periods", bad == 0, f"{tot - bad}/{tot}")
+
+# ------------------------------------------------------------------ generated keystreams (genkey.py)
+import genkey
+
+
+def tableau_enc(pt, keys, kind, xa, ya):
+    X = {ch: i for i, ch in enumerate(xa)}
+    return "".join(ya[((X[p] + kk) if kind == "vig" else (kk - X[p])) % 26] for p, kk in zip(pt, keys))
+
+
+pt, rnd = fake_pt(41)
+co = [rnd.randrange(26) for _ in range(6)]
+ks = [rnd.randrange(26) for _ in range(5)]
+while len(ks) < 97:
+    ks.append((co[0] + sum(co[j] * ks[-j] for j in range(1, 6))) % 26)
+res = genkey.run(tableau_enc(pt, ks, "vig", KA, KA))
+check("linear-recurrence keystream (order 5 + constant, KA Vigenere)", any(t[:2] == ("vig-KA-KA", 5) for t in res["linear"]))
+pt, rnd = fake_pt(42)
+ks = [rnd.randrange(26) for _ in range(40)]
+while len(ks) < 97:
+    ks.append((ks[-2] + ks[-40]) % 26)
+res = genkey.run(tableau_enc(pt, ks, "beau", AZ, KA))
+check("lagged-Fibonacci keystream (lags 2 and 40, Beaufort)", any(t[:5] == ("beau-AZ-KA", 2, 40, 1, 1) for t in res["lagged"]))
+pt, rnd = fake_pt(43)
+cc = []
+for i, p in enumerate(pt):
+    kk = rnd.randrange(26) if i < 11 else (5 + KAI[cc[i - 3]] - KAI[cc[i - 11]]) % 26
+    cc.append(KA[(AZ.index(p) + kk) % 26])
+res = genkey.run("".join(cc))
+check("two-tap ciphertext-feedback keystream (taps 3 and 11)", any(t[:5] == ("vig-AZ-KA", 3, 11, 1, -1) for t in res["feedback2"]))
+
+# ------------------------------------------------------------------ route ciphers (route.py)
+import route
+perms = route.permutations()
+for target, model, kind, xa, ya, word, seed in (
+        ("rowfill dim=9 spiral_cw flip=1 rev=0 inv=0", "A", "vig", KA, KA, "PALIMPS", 51),
+        ("colfill dim=7 diag_zz flip=2 rev=1 inv=1", "B", "beau", AZ, KA, "BERLINCLOK", 52)):
+    sigma = route.ALIAS[target]
+    pt, _ = fake_pt(seed)
+    X, Y = {ch: i for i, ch in enumerate(xa)}, {ch: i for i, ch in enumerate(ya)}
+    kv = [Y[ch] for ch in word]
+    enc1 = lambda kk, ch: ya[((X[ch] + kk) if kind == "vig" else (kk - X[ch])) % 26]
+    ct = [None] * 97
+    if model == "A":
+        inter = [None] * 97
+        for i in range(97):
+            inter[sigma[i]] = pt[i]
+        ct = [enc1(kv[j % len(kv)], inter[j]) for j in range(97)]
+    else:
+        for i in range(97):
+            ct[sigma[i]] = enc1(kv[i % len(kv)], pt[i])
+    surv, _ = route.search("".join(ct), perms)
+    fam = f"{kind}-P{'KA' if xa == KA else 'AZ'}-C{'KA' if ya == KA else 'AZ'}"
+    check(f"route cipher ({target.split(' rev')[0]}), key {'after' if model == 'A' else 'before'} it, period {len(word)}",
+          any(s[1] == perms[sigma] and s[2] == model and s[3] == fam and s[4] == len(word) for s in surv))
+
 # ------------------------------------------------------------------ running key over downloaded texts
 carter = ROOT / "data/running_keys/carter_vol1.txt"
 if carter.exists():

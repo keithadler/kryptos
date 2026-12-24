@@ -27,6 +27,9 @@ run 18_k1k3_running_key_masked            python3 runkey_mixed.py
 run 19_guessed_words_periods_27-48        python3 drag.py
 run 23_theme_texts_running_key            python3 checks/runkey_theme_texts.py
 run 24_newest_hint_words                  "python3 drag.py URANIA MAUER DDR NOVEMBER OCTOBER NINETEEN EIGHTYNINE GETHSEMANE WIRSINDDASVOLK ERICHJOHN PRAGUE PRESSBURG LENINGRAD ALMATY KIEV JERUSALEM TELAVIV DATELINE MERIDIAN TIMEZONE SOLARSYSTEM"
+run 26_generated_keystreams               python3 genkey.py
+run 27_route_ciphers                      python3 route.py
+run 28_bifid_6x6                          python3 bifid6.py
 if [[ -d data/running_keys ]]; then
   run 10_running_key_outside_texts        python3 runkey.py
 else
