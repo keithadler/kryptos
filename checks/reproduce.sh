@@ -30,6 +30,7 @@ run 24_newest_hint_words                  "python3 drag.py URANIA MAUER DDR NOVE
 run 26_generated_keystreams               python3 genkey.py
 run 27_route_ciphers                      python3 route.py
 run 28_bifid_6x6                          python3 bifid6.py
+run 31_physical_installation              python3 physical.py
 if [[ -d data/running_keys ]]; then
   run 10_running_key_outside_texts        python3 runkey.py
 else

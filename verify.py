@@ -275,6 +275,65 @@ typo_out = subprocess.run([str(ROOT / "bin/trans"), "7", "8", "".join(ct)], capt
 check("columnar (w=7) + KA Vigenere with one carving slip, found with one wrong clue allowed",
       "ord=3,0,6,1,5,2,4 updown=0 inv=0 fam=vig-PKA-CKA order=A per=7 checks=16 wrong-clue-at=30" in typo_out)
 
+# ------------------------------------------------------------------ physical installation (physical.py)
+import physical
+import route
+
+
+def tab_enc(pt, keys, kind, xa, ya):
+    X = {c: i for i, c in enumerate(xa)}
+    return "".join(ya[((X[p] + k) if kind == "vig" else (k - X[p])) % 26] for p, k in zip(pt, keys))
+
+
+pt, _ = fake_pt(81)
+toks = [[t for t in l.replace("|", " ").split()] for l in physical.MORSE]
+order = (4, 1, 6, 0, 3, 5, 2)
+mkey = "".join("".join(toks[i]) for i in order)[3:100]
+ct = tab_enc(pt, [KA.index(c) for c in mkey], "beau", AZ, KA)
+keys, labels = physical.morse_keys()
+m = physical.match_counts(ct, keys)
+check("Morse slabs as running key (slab order 4160352, offset 3, Beaufort)",
+      m[labels.index("Morse with E's, INTERPRETATIT, slab order 4160352, offset 3")] == 24)
+
+pt, _ = fake_pt(82)
+g = [row[::-1] for row in physical.TABLEAU]                      # mirrored tableau, shifted up 3 rows
+okey = [g[r - 3][c] if 0 <= r - 3 and c < len(g[r - 3]) else "A" for r, c in physical.K4_CELLS]
+ct = tab_enc(pt, [KA.index(c) for c in okey], "vig", KA, KA)   # key letters read in KRYPTOS order
+keys, labels = physical.overlay_keys()
+m = physical.match_counts(ct, keys)
+check("overlay key: mirrored tableau shifted 3 rows (KA Vigenere)",
+      m[labels.index("tableau mirrored, shift rows -3 cols +0")] == 24)
+
+for perms_fn, want_desc, word, seed, model in (
+        (physical.block_perms, "block columnar keyed by tableau row 7", "SHADOWS", 83, "A"),
+        (physical.compass_perms, "rowfill dim=13 slope 1:2 flip=0 rev=0", "LODESTN", 84, "B")):
+    perms = perms_fn()
+    sigma = next(k for k, v in perms.items() if v == want_desc)
+    pt, _ = fake_pt(seed)
+    kv = [KA.index(c) for c in word]
+    ct = [None] * 97
+    if model == "A":                       # key after the transposition, indexed by ciphertext position
+        inter = [None] * 97
+        for i in range(97):
+            inter[sigma[i]] = pt[i]
+        ct = tab_enc(inter, [kv[j % len(kv)] for j in range(97)], "vig", KA, KA)
+    else:                                  # key before it, indexed by plaintext position
+        sub = tab_enc(pt, [kv[i % len(kv)] for i in range(97)], "vig", KA, KA)
+        for i in range(97):
+            ct[sigma[i]] = sub[i]
+        ct = "".join(ct)
+    surv, _ = route.search(ct, perms)
+    check(f"physical transposition ({want_desc}) + KA Vigenere period {len(word)}",
+          any(x[1] == want_desc and x[2] == model and x[3] == "vig-PKA-CKA" and x[4] == len(word) for x in surv))
+
+pt, _ = fake_pt(85)
+xa, ya = attacks.keyed("DESPARATLY"), KA
+ct = tab_enc(pt, [ya.index(c) for c in ("SANBORN" * 14)[:97]], "vig", xa, ya)
+obs, exp, hits = physical.alphabet_survivors(ct)
+check("keyword alphabet from a physical word (DESPARATLY) + repeating key, period 7",
+      any(h[1] == "vig P=DESPARATLY C=KA period 7" and h[0] >= 10 for h in hits))
+
+
 # ------------------------------------------------------------------ generated keystreams (genkey.py)
 import genkey
 

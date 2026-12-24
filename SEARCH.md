@@ -56,7 +56,7 @@ compared with the count chance alone would produce.
 **Planted-cipher verification.** A search that can't find a known answer proves nothing about
 K4. For every search, `verify.py` encrypts a fake plaintext (random letters, with the four clue
 words in place) using a method from that family, runs the same search code on it, and requires a
-find. `make verify` runs all 32 checks in about a minute, and all pass.
+find. `make verify` runs all 37 checks in about two minutes, and all pass.
 
 **Calibration of satisfiable results.** Where the question is "does *any* alphabet or key fit"
 (a constraint-satisfaction result), K4 passing can just mean the family is too flexible. Every
@@ -191,6 +191,26 @@ crib-bearing "candidate" is no evidence. (Evidence `25`.)
 **Not informative:** two free alphabets at length 8 (planted recovery only 38–61/97; the method
 produces English-looking nonsense), Quagmire II at 20+, Quagmire I at 26.
 
+### H. The physical installation
+
+Sanborn has said that solving K4 takes the whole installation, not just the text. These are the
+physical features that can be turned into a definite key or transposition (`physical.py`). Each was
+run on K4 and, identically, on 20 random ciphertexts carrying the same clue letters.
+
+| Feature | Test | Result | Evidence |
+|---|---|---|---|
+| The Morse slabs at the entrance (K0) | The seven Morse lines (text as Wikipedia gives it) as a running key: all 5,040 slab orders, with and without the 26 stray E's, INTERPRETATIT or INTERPRETATU, forward or reversed, every offset; 8 tableau families, key letters read in either alphabet | **No signal.** 1.7M placements; K4's best is 8/24 key letters, and random ciphertexts reach 7–10/24 (median 8). A correct key scores 24. | `31` |
+| The tableau facing the cipher panel, and the panel itself | Overlay: each K4 letter keyed by the letter at the same spot of the tableau or of the panel, shifted by any number of rows and columns; source as carved, mirrored (the copper is cut through, so from behind the letters read reversed), upside down or both; rows left- or right-aligned | **No signal.** K4's best is 5/24; random ciphertexts reach 4–8/24. | `31` |
+| How K4 is carved: the last 97 cells of a 4-row block 31 letters wide (K3 fills the first 27 cells of its top row, ending in "?") | Rows, columns, snakes, spirals and diagonals on that exact shape (all flips, reversed, inverted), and columnar orders keyed by each tableau row (31 letters, like the block); repeating key 1–26 before or after | **Eliminated.** 199 permutations; no survivor above 1 constraint (chance 0.17 at 2). | `31` |
+| The compass rose, and the clue EAST NORTHEAST | Grids read along parallel lines at compass-like slopes (1:2, close to east-northeast, and 2:1, 1:3, 3:1, 2:5, 5:2), straight or zigzag, all flips, reversed, inverted, on every grid 2–48 wide or tall and on K4's carved block; repeating key 1–26 before or after | **Eliminated.** 6,230 permutations; survivors at 2 / 3 / 4 constraints: 12 / 6 / 0, against 14.0 / 3.8 / 0.06 by chance and 12.8 / 4.5 / 0.05 for random ciphertexts. | `31` |
+| Words from the installation not yet tried as alphabets: DESPARATLY, PALIMPCEST, YAR (the raised letters), HILL (the extra L), EQUAL, the Morse phrases, LODESTONE, COMPASSROSE, … | Keyword alphabets on either side (paired with each other or with A–Z / KRYPTOS), repeating key 1–26 | **Eliminated.** No survivor at 2+ constraints (chance 1.0). | `31` |
+
+Already covered elsewhere: K2's coordinates and any other digit key (`11`), YAR, EQUAL or HILL
+as a repeating key (any key of length 1–26, `01`), the Hill cipher the extra L may point to (`01`),
+and the tableau and carved panel as linear running keys (`02`). Verify: Morse running key,
+mirrored-tableau overlay, a block columnar keyed by a tableau row, a compass route, and a
+DESPARATLY alphabet, each planted and recovered.
+
 ## 5. Guessed plaintext (conditional: holds only if the guess is right)
 
 The best guesses sit where grammar forces them next to the known words: **THE** at 61–63
@@ -235,7 +255,10 @@ transposition-plus-repeating-key combination searched. What remains falls into c
   names. There's no reliable per-face list, and the 1997 renovation changed the names, so today's
   clock isn't the one Sanborn saw in 1990. The two on-theme texts the repo already holds — the
   German Weltzeituhr article and the English Kryptos article — have now been tried as running keys
-  and show no signal (`23`); a 1990-accurate World Clock face-list is still unsourced.
+  and show no signal (`23`); a 1990-accurate World Clock face-list is still unsourced. The
+  installation's own features that give a definite key (Morse slabs, tableau overlays, K4's carved
+  block, compass-bearing routes) have been tried too, with no signal (§4H). The courtyard's other
+  stones, the pool and the planting carry no letters to key with.
 - **Limits of the transposition results.** Double columnar is eliminated only for widths up to 8
   (and lopsided pairs to 12) and key lengths up to 14; wider grids and longer keys are beyond what
   can be enumerated, or what 24 letters can test. The one-wrong-clue pass covers columnar widths
@@ -250,7 +273,7 @@ become decidable. Every search here can be rerun against K5 as soon as it is pub
 ## 7. Reproduce
 
 ```
-make verify                   # build, then 32 planted-cipher checks (~1 min)
+make verify                   # build, then 37 planted-cipher checks (~2 min)
 checks/fetch_texts.sh         # download the public-domain running-key texts (~6 MB)
 checks/reproduce.sh           # regenerate the quick evidence logs in results/ (~1 min)
 checks/reproduce.sh --long    # also rerun the multi-hour searches

@@ -45,6 +45,8 @@ Also ruled out:
 - keyed double columnar transposition with a repeating key (widths up to 8, key length up to 14),
   and the columnar searches again allowing one wrong clue letter or carving slip;
 - K1/K2's cipher applied twice (K2 ends with the words "LAYER TWO");
+- keys and routes taken from the installation itself: the Morse slabs, the tableau laid over K4
+  (also mirrored, as seen through the copper), K4's carved 4×31 block, and compass-bearing routes;
 - ciphers that can't turn a letter into itself: position 74 is K→K.
 
 What's left is what 24 letters can't decide: two unknown alphabets at once, long keys, stacked
@@ -58,7 +60,7 @@ out", each result with its evidence log, guessed-plaintext experiments, and what
 ## Run it
 
 ```
-make verify                 # build, then 32 planted-cipher checks (~1 min)
+make verify                 # build, then 37 planted-cipher checks (~2 min)
 checks/fetch_texts.sh       # optional: the public-domain texts tried as running keys
 checks/reproduce.sh         # regenerate the evidence logs in results/
 python3 docs/make_figures.py

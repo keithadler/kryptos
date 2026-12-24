@@ -1,0 +1,42 @@
+# python3 physical.py
+# 2026-12-24T17:49Z
+
+A/B: best match counts out of 24 (a correct key scores 24), K4 against random ciphertexts
+
+A. Morse slabs as running key: 1,673,280 placements x 8 families x 2 key alphabets
+  K4 best 8/24;  20 random ciphertexts' best: [7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 10]
+    8/24  Morse without E's, INTERPRETATU, slab order 3216450 reversed, offset -10  vig-PKA-CKA  key letters in KA
+    8/24  Morse without E's, INTERPRETATIT, slab order 4053126 reversed, offset -20  vig-PKA-CKA  key letters in KA
+    8/24  Morse without E's, INTERPRETATU, slab order 2164503 reversed, offset 1  vig-PKA-CKA  key letters in KA
+
+B. overlays: 382 placements x 8 families x 2 key alphabets
+  K4 best 5/24;  20 random ciphertexts' best: [4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 8]
+    5/24  tableau mirrored upside down, shift rows -5 cols +0  vig-PAZ-CKA  key letters in AZ
+    5/24  tableau mirrored upside down right-aligned, shift rows -5 cols +1  vig-PAZ-CKA  key letters in AZ
+    5/24  cipher panel upside down, shift rows -8 cols +0  vig-PAZ-CKA  key letters in KA
+
+C. K4's carved 4x31 block (routes, tableau-row columnar): 199 distinct permutations, 8 families, key length 1-26 before or after
+  c= 1: K4    63   random mean    65.55   chance    66.77
+  c= 2: K4     0   random mean     0.30   chance     0.17
+  c= 3: K4     0   random mean     0.10   chance     0.11
+   strongest K4: (1, 'block route spiral_cw flip=2 rev=1', 'B', 'vig-PAZ-CKA', 26)
+   strongest K4: (1, 'block route spiral_cw flip=2 rev=0 inv', 'B', 'vig-PAZ-CKA', 26)
+   strongest K4: (1, 'block route spiral_cw flip=1 rev=1 inv', 'B', 'beau-PKA-CAZ', 26)
+
+D. compass-bearing routes (slopes 1:2, 2:1, 1:3, 3:1, 2:5, 5:2): 6230 distinct permutations, 8 families, key length 1-26 before or after
+  c= 1: K4  2364   random mean  2227.15   chance  2219.69
+  c= 2: K4    12   random mean    12.80   chance    13.98
+  c= 3: K4     6   random mean     4.50   chance     3.84
+  c= 4: K4     0   random mean     0.05   chance     0.06
+  c= 5: K4     0   random mean     0.00   chance     0.01
+   strongest K4: (3, 'rowfill dim=42 slope 1:2 zigzag flip=1 rev=1', 'A', 'vig-PKA-CKA', 21)
+   strongest K4: (3, 'rowfill dim=36 slope 1:2 zigzag flip=3 rev=1 inv', 'B', 'beau-PKA-CAZ', 25)
+   strongest K4: (3, 'rowfill dim=30 slope 2:5 zigzag flip=2 rev=0 inv', 'B', 'beau-PAZ-CAZ', 25)
+
+E. keyword alphabets from physical words (DESPARATLY, PALIMPCEST, YAR, HILL, EQUAL, QUA, VIRTUALLYINVISIBLE, DIGETAL, INTERPRETATIT, INTERPRETATU, SHADOWFORCES, LUCIDMEMORY, TISYOURPOSITION, SOS, MORSE, LODESTONE, COMPASSROSE), repeating key 1-26
+   (levels from 2 constraints: the only 1-constraint tests are key length 26, where clue 22 (E) and
+    clue 74 (K->K) share a key letter; that one check's outcome is fixed by each alphabet's structure)
+  c= 2: K4     0   chance     1.00
+   strongest K4: (1, 'vig P=TISYOURPOSITION C=YAR period 26')
+   strongest K4: (1, 'vig P=TISYOURPOSITION C=SOS period 26')
+   strongest K4: (1, 'vig P=TISYOURPOSITION C=QUA period 26')
