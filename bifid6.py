@@ -11,6 +11,12 @@ Two output conventions: cipher cell = (row, col) = (stream[2j], stream[2j+1]) as
 (stream[2j+1], stream[2j]) ("swapped"); transposing the square does not turn one into the other.
 Unknown plaintext letters never enter the equalities, so a plaintext containing digits is covered.
 5x5 squares are excluded outright (K4 uses all 26 letters) and ADFGVX outputs only six letters.
+
+Conjugated Bifid: plaintext coordinates read from one square, cipher letters looked up in a second,
+independent square. The same equalities then join a coordinate of the second square to one of the
+first, with distinct cells required within each square. (Here the swapped output convention is the
+same cipher: it is the standard one with the second square transposed.) Random ciphertexts with
+the same clues go through the identical test, since two free squares can make many cases satisfiable.
 """
 import random
 import sys
@@ -41,9 +47,19 @@ def solve(eqs, limit=300000):
     return trifid.solve(eqs, limit=limit, D=6, cap=6, ncoord=2)
 
 
-def encrypt(pt, per, sq, off=0, swapped=False):
-    """sq: symbol -> (row, col). Groups [0, off), [off, off+per), ... (or from 0 when off = 0)."""
-    inv = {v: k for k, v in sq.items()}
+def equalities_conj(ct, per, off):
+    """Conjugated: cipher-letter coordinates live in square "C", clue-letter coordinates in "P"."""
+    return [((("C", a[0]), a[1]), (("P", b[0]), b[1])) for a, b in equalities(ct, per, off)]
+
+
+def solve_conj(eqs, limit=300000):
+    return trifid.solve(eqs, limit=limit, D=6, cap=6, ncoord=2, group=lambda sym: sym[0])
+
+
+def encrypt(pt, per, sq, off=0, swapped=False, sq_out=None):
+    """sq: symbol -> (row, col). Groups [0, off), [off, off+per), ... (or from 0 when off = 0).
+    sq_out: a second square for the cipher letters (conjugated Bifid); default sq."""
+    inv = {v: k for k, v in (sq_out or sq).items()}
     bounds = sorted({0, *range(off if off else per, len(pt), per)}) + [len(pt)]
     out = []
     for a, b in zip(bounds, bounds[1:]):
@@ -66,18 +82,26 @@ def cases():
     yield 97, 0
 
 
+def fake(rnd):
+    pt = [rnd.choice(AZ) for _ in range(97)]
+    for p, ch in CRIBS.items():
+        pt[p] = ch
+    return "".join(pt)
+
+
 def main():
     rnd = random.Random(66)
     bad = tot = 0
     for swapped in (False, True):
         for per, off in ((5, 0), (7, 3), (11, 0), (16, 9), (23, 0), (97, 0)):
-            pt = [rnd.choice(AZ) for _ in range(97)]
-            for p, ch in CRIBS.items():
-                pt[p] = ch
-            ct = encrypt("".join(pt), per, random_square(rnd), off, swapped)
+            ct = encrypt(fake(rnd), per, random_square(rnd), off, swapped)
             tot += 1
-            bad += solve(equalities(ct, per, off, swapped), limit=3_000_000)[0] is False
-    print(f"selftest: {tot - bad}/{tot} planted 6x6 Bifid ciphers not refuted\n")
+            bad += solve(equalities(ct, per, off, swapped), limit=3_000_000)[0] is not True
+    for per, off in ((5, 0), (9, 4), (14, 0), (21, 3), (97, 0)):
+        ct = encrypt(fake(rnd), per, random_square(rnd), off, sq_out=random_square(rnd))
+        tot += 1
+        bad += solve_conj(equalities_conj(ct, per, off), limit=3_000_000)[0] is not True
+    print(f"selftest: {tot - bad}/{tot} planted 6x6 Bifid ciphers (single and two-square) found satisfiable\n")
 
     rnd = random.Random(7)
     randoms = ["".join(rnd.choice(AZ) for _ in range(97)) for _ in range(20)]
@@ -97,6 +121,29 @@ def main():
               f"UNSAT {tally[False]}, SAT {tally[True]}, timeout {tally[None]};  "
               f"random ciphertexts SAT {rsat}/{rtot} (every 6th case)")
         sys.stdout.flush()
+
+    cs = list(cases())
+    k4 = {c: solve_conj(equalities_conj(K4, *c))[0] for c in cs}
+    opened = [c for c in cs if k4[c] is not False]
+    rnd = random.Random(77)
+    counts, at = [], {c: 0 for c in opened}
+    R = 40
+    for _ in range(R):
+        r = "".join(rnd.choice(AZ) for _ in range(97))
+        n = 0
+        for c in cs:
+            if solve_conj(equalities_conj(r, *c))[0] is not False:
+                n += 1
+                if c in at:
+                    at[c] += 1
+        counts.append(n)
+    counts.sort()
+    print(f"\nconjugated (two squares): K4 satisfiable in {len(opened)} of {len(cs)} cases "
+          f"(timeouts {sum(v is None for v in k4.values())});  {R} random ciphertexts: "
+          f"mean {sum(counts) / R:.1f}, median {counts[R // 2]}, range {counts[0]}-{counts[-1]}, "
+          f"fewer than K4 in {sum(n < len(opened) for n in counts)}")
+    for c in opened:
+        print(f"  open: period {c[0]} offset {c[1]}  (random ciphertexts open here too: {at[c]}/{R})")
 
 
 if __name__ == "__main__":

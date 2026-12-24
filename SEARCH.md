@@ -56,7 +56,7 @@ compared with the count chance alone would produce.
 **Planted-cipher verification.** A search that can't find a known answer proves nothing about
 K4. For every search, `verify.py` encrypts a fake plaintext (random letters, with the four clue
 words in place) using a method from that family, runs the same search code on it, and requires a
-find. `make verify` runs all 27 checks in about 45 seconds, and all pass.
+find. `make verify` runs all 32 checks in about a minute, and all pass.
 
 **Calibration of satisfiable results.** Where the question is "does *any* alphabet or key fit"
 (a constraint-satisfaction result), K4 passing can just mean the family is too flexible. Every
@@ -75,8 +75,10 @@ reported in their own section as conditional.
 
 Every elimination holds under these assumptions. If one is wrong, the affected results reopen.
 1. **The ciphertext is the 97 letters as carved**, with no nulls and no missing letters. The
-   exception is the typo pass (§4.A), which allows one wrong clue letter, or 1–3 letters added or
-   dropped, for the repeating-key and running-key families.
+   exceptions are the typo passes: one wrong clue letter, or 1–3 letters added or dropped, for
+   the repeating-key and running-key families (§4.A), and one wrong clue letter for the columnar
+   transpositions (§4.C). A single wrong ciphertext letter only matters where it lands on a clue,
+   so a one-wrong-clue pass also covers any single carving error.
 2. **The clue positions are plaintext positions, aligned with the carved ciphertext positions.**
    Substitution-only families use them as given. Transposition searches treat them as positions in
    the plaintext before transposition.
@@ -126,6 +128,9 @@ the search can find an example of that family.
 | Keyword-ordered columnar, widths 12–30, 115k dictionary words, names and theme phrases | **Eliminated.** 287M combinations. | `07` |
 | K3's method: one grid rotation, or two at any pair of widths | **Eliminated.** 30M combinations. | `06` |
 | Route ciphers: rows, columns, snakes, spirals, diagonals and zigzag diagonals on every grid 2–48 wide or tall (row- or column-filled), all four flips, read forward or reversed, and inverted: 4,135 distinct permutations; key length 1–26, before or after | **Eliminated.** Survivors at 1 / 2 / 3 / 4 constraints: 1,637 / 10 / 1 / 0, against 1,576 / 14 / 2.8 / 0.04 by chance. | `27` |
+| Keyed double columnar: two columnar stages, each 2–8 wide with every column order, each forward or inverse (which includes undoing any double transposition), with a repeating key in the 8 families applied before, between or after the stages | **Eliminated for key lengths 1–14.** 1.9 billion search nodes, no survivor at 10+ constraints; chance expects 0.002. Every placement and order pair gives keys of length 1–14 at least 10 constraints; longer keys reach that in only some orders (length 20: 17–100%). At a loose 5-constraint threshold (widths 2–6), K4 leaves 1 survivor and random ciphertexts a median of 2. | `29` |
+| The same with one stage 2–4 wide and the other 9–12 (either order) | **Eliminated for key lengths 1–14.** 5.1 billion search nodes, no survivor; chance expects 0.03. | `29b` |
+| One wrong clue letter (or one carving slip) in the columnar searches: every order at widths 2–11, the keyword orders at widths 12–30, and K3's rotations | **No signal.** No survivor keeps 8+ constraints after the drop (chance: 0.44, 0.01 and 0.00). Lower levels swing around the chance count (width 2–11, 4 constraints: 91,773 vs 39,368; 5: 640 vs 1,306), and random ciphertexts swing just as far (from 0 to 2.6× chance at single levels), because overlapping column orders repeat one coincidence many times. | `30`, `30b` |
 
 ### D. Other classical families
 
@@ -135,6 +140,7 @@ the search can find an example of that family.
 | Trifid, any 3×3×3 cube, periods 2–24, every group offset | **Eliminated.** 299 of 299 cases have no solution. | `12` |
 | Anything built on a 5×5 square (Bifid, Playfair, two-square, four-square, ADFGX) | **Eliminated outright:** K4 uses all 26 letters, and a 5×5 square outputs 25 | — |
 | Bifid on any 6×6 square (26 letters + 10 symbols, so digits in the plaintext are allowed), both output conventions, periods 2–48 at every group offset to 24, and unperiodic | **Eliminated.** 648 of 648 cases have no square: the clues force two letters into the same cell. Random ciphertexts: 0 of 2,160 satisfiable. | `28` |
+| Conjugated Bifid: plaintext read from one 6×6 square, ciphertext from a second, independent one (any pair), same periods and offsets | **Undecided in 11 of 324 cases; no signal.** The other 313 have no pair of squares. Random ciphertexts leave 19.6 cases open on average (range 3–63), so two free squares are simply too flexible for 24 letters to settle every period. | `28` |
 | ADFGVX (6×6 square plus transposition) | **Eliminated outright:** it outputs only the letters A, D, F, G, V, X | — |
 | Playfair, Porta, and any cipher that never maps a letter to itself | **Eliminated outright:** position 74 is K→K | — |
 
@@ -230,9 +236,11 @@ transposition-plus-repeating-key combination searched. What remains falls into c
   clock isn't the one Sanborn saw in 1990. The two on-theme texts the repo already holds — the
   German Weltzeituhr article and the English Kryptos article — have now been tried as running keys
   and show no signal (`23`); a 1990-accurate World Clock face-list is still unsourced.
-- **Not yet searched:** transposition searches with typo tolerance, keyed double columnar, and
-  conjugated fractionation (a different square for reading than for writing). Route ciphers and
-  6×6 Bifid are now done (`27`, `28`).
+- **Limits of the transposition results.** Double columnar is eliminated only for widths up to 8
+  (and lopsided pairs to 12) and key lengths up to 14; wider grids and longer keys are beyond what
+  can be enumerated, or what 24 letters can test. The one-wrong-clue pass covers columnar widths
+  2–11 but not the pruned widths 12–14 or two or more wrong letters. Conjugated Bifid stays open
+  in 11 period/offset cases, which the clues cannot settle.
 
 **What would change this:** more confirmed plaintext, or **K5**. Sanborn created a second
 97-character passage, reportedly in the same system, and Paradigm plans to release it. Two
@@ -242,7 +250,7 @@ become decidable. Every search here can be rerun against K5 as soon as it is pub
 ## 7. Reproduce
 
 ```
-make verify                   # build, then 27 planted-cipher checks (~45 s)
+make verify                   # build, then 32 planted-cipher checks (~1 min)
 checks/fetch_texts.sh         # download the public-domain running-key texts (~6 MB)
 checks/reproduce.sh           # regenerate the quick evidence logs in results/ (~1 min)
 checks/reproduce.sh --long    # also rerun the multi-hour searches

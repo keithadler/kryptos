@@ -42,4 +42,8 @@ if [[ "$1" == "--long" ]]; then
   run 15_quagmire_random_calibration      python3 checks/calib_quag.py
   run 16_annealing_k4_and_random          checks/run_sa_k4.sh
   run 25_annealing_candidates             python3 checks/anneal_candidates.py
+  run 29_double_columnar                  python3 dblcol.py 8 10
+  run 29b_double_columnar_lopsided        python3 dblcol.py lopsided
+  run 30_columnar_one_wrong_clue          python3 typocol.py 11
+  run 30b_one_wrong_clue_calibration      python3 typocol.py calibrate
 fi

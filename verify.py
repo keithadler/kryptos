@@ -11,6 +11,7 @@ usage: make verify          (builds bin/, then runs this)
 """
 import contextlib
 import io
+import os
 import pathlib
 import random
 import subprocess
@@ -238,6 +239,41 @@ for swapped in (False, True):
         tot += 1
         bad += bifid6.solve(bifid6.equalities(ct, per, off, swapped), limit=3_000_000)[0] is not True
 check("6x6 Bifid, random squares, both output conventions, several periods", bad == 0, f"{tot - bad}/{tot}")
+bad = tot = 0
+for per, off in ((6, 0), (9, 4), (17, 0), (97, 0)):
+    pt, _ = fake_pt(450 + tot)
+    ct = bifid6.encrypt(pt, per, bifid6.random_square(rnd), off, sq_out=bifid6.random_square(rnd))
+    tot += 1
+    bad += bifid6.solve_conj(bifid6.equalities_conj(ct, per, off), limit=3_000_000)[0] is not True
+check("conjugated 6x6 Bifid (separate input and output squares)", bad == 0, f"{tot - bad}/{tot}")
+
+# ------------------------------------------------------------------ double columnar (bin/dbl via dblcol.py)
+import dblcol
+for s1, s2, pl, kind, xa, ya, word, seed in (
+        ((5, 0, [3, 0, 4, 1, 2]), (7, 1, [6, 2, 0, 5, 1, 3, 4]), "M", "vig", KA, KA, "KRYPTO", 61),
+        ((6, 1, [4, 1, 5, 0, 3, 2]), (5, 0, [2, 4, 0, 3, 1]), "B", "beau", AZ, KA, "PALIMPS", 62),
+        ((4, 0, [1, 3, 0, 2]), (6, 0, [5, 0, 2, 4, 1, 3]), "A", "vig", AZ, AZ, "BERLINCLO", 63)):
+    pt, _ = fake_pt(seed)
+    ct = dblcol.encrypt(pt, s1, s2, pl, kind, xa, ya, [ya.index(c) for c in word])
+    out, _ = dblcol.run(ct, (s1[0], s1[0]), (s2[0], s2[0]), 10)
+    fam = f"{kind}-P{'KA' if xa == KA else 'AZ'}-C{'KA' if ya == KA else 'AZ'}"
+    want = (f"SURVIVOR w1={s1[0]} d1={s1[1]} o1={','.join(map(str, s1[2]))} w2={s2[0]} d2={s2[1]} "
+            f"o2={','.join(map(str, s2[2]))} fam={fam} key={pl} per={len(word)} ")
+    check(f"double columnar {s1[0]}x{s2[0]}, key {dict(A='before', M='between', B='after')[pl]} the stages, period {len(word)}",
+          any(l.startswith(want) for l in out))
+
+# ------------------------------------------------------------------ one wrong clue letter (bin/trans TYPO=1)
+pt, rnd = fake_pt(3)
+sig = columnar_sigma(7, [3, 0, 6, 1, 5, 2, 4])
+inter = [KA[(KAI[p] + KAI["PALIMPS"[i % 7]]) % 26] for i, p in enumerate(pt)]
+ct = [None] * 97
+for i in range(97):
+    ct[sig[i]] = inter[i]
+ct[sig[29]] = AZ[(AZ.index(ct[sig[29]]) + 5) % 26]          # carving slip on the letter holding clue 30
+typo_out = subprocess.run([str(ROOT / "bin/trans"), "7", "8", "".join(ct)], capture_output=True, text=True,
+                          env={**os.environ, "TYPO": "1"}).stdout
+check("columnar (w=7) + KA Vigenere with one carving slip, found with one wrong clue allowed",
+      "ord=3,0,6,1,5,2,4 updown=0 inv=0 fam=vig-PKA-CKA order=A per=7 checks=16 wrong-clue-at=30" in typo_out)
 
 # ------------------------------------------------------------------ generated keystreams (genkey.py)
 import genkey

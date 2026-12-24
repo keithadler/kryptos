@@ -1,7 +1,20 @@
 # python3 bifid6.py
-# 2026-12-24T15:43Z
+# 2026-12-24T17:02Z
 
-selftest: 12/12 planted 6x6 Bifid ciphers not refuted
+selftest: 17/17 planted 6x6 Bifid ciphers (single and two-square) found satisfiable
 
 standard output: K4 over 324 (period, offset) cases: UNSAT 324, SAT 0, timeout 0;  random ciphertexts SAT 0/1080 (every 6th case)
 swapped  output: K4 over 324 (period, offset) cases: UNSAT 324, SAT 0, timeout 0;  random ciphertexts SAT 0/1080 (every 6th case)
+
+conjugated (two squares): K4 satisfiable in 11 of 324 cases (timeouts 0);  40 random ciphertexts: mean 19.6, median 17, range 3-63, fewer than K4 in 12
+  open: period 8 offset 5  (random ciphertexts open here too: 5/40)
+  open: period 14 offset 12  (random ciphertexts open here too: 6/40)
+  open: period 18 offset 1  (random ciphertexts open here too: 5/40)
+  open: period 18 offset 13  (random ciphertexts open here too: 5/40)
+  open: period 18 offset 14  (random ciphertexts open here too: 4/40)
+  open: period 20 offset 1  (random ciphertexts open here too: 6/40)
+  open: period 22 offset 4  (random ciphertexts open here too: 6/40)
+  open: period 24 offset 14  (random ciphertexts open here too: 2/40)
+  open: period 24 offset 15  (random ciphertexts open here too: 0/40)
+  open: period 28 offset 0  (random ciphertexts open here too: 5/40)
+  open: period 30 offset 0  (random ciphertexts open here too: 7/40)

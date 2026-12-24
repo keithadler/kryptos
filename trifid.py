@@ -37,13 +37,14 @@ def equalities(ct, per, off):
     return eqs
 
 
-def solve(eqs, limit=200000, D=3, cap=9, ncoord=3):
+def solve(eqs, limit=200000, D=3, cap=9, ncoord=3, group=lambda sym: 0):
     """Is there a cell assignment satisfying the equalities? (True / False / None = timed out)
 
     Variables are (symbol, coordinate) pairs, each with a value 0..D-1. Equal variables are merged,
     then we backtrack over class values, requiring distinct coordinate tuples for distinct symbols
     and at most `cap` symbols per value per coordinate. Trifid: D=3, cap=9, ncoord=3; the 6x6
-    Bifid (bifid6.py) reuses this with D=6, cap=6, ncoord=2.
+    Bifid (bifid6.py) reuses this with D=6, cap=6, ncoord=2. `group` splits the symbols into
+    independent squares (conjugated Bifid): distinctness and caps then apply within each group.
 
     Symmetry breaking is value precedence only (the next class may take 0..largest used + 1). That
     is sound because the system's one symmetry is a single permutation of values applied to every
@@ -70,12 +71,15 @@ def solve(eqs, limit=200000, D=3, cap=9, ncoord=3):
         for t in range(ncoord):
             cls.setdefault(find((L, t)), []).append((L, t))
     # two symbols whose every coordinate sits in the same class are forced into one cell: UNSAT
+    grp = {L: group(L) for L in letters}
     tup = {L: tuple(find((L, t)) for t in range(ncoord)) for L in letters}
-    if len(set(tup.values())) < len(tup):
+    if len({(grp[L], tup[L]) for L in letters}) < len(letters):
         return False, len(eqs)
     order = sorted(cls, key=lambda c: -len(cls[c]))
     val = {}
-    cnt = [[0] * D for _ in range(ncoord)]
+    G = sorted(set(grp.values()), key=repr)
+    gi = {g: i for i, g in enumerate(G)}
+    cnt = [[0] * D for _ in range(ncoord * len(G))]
     steps = [0]
 
     def consistent():
@@ -83,9 +87,9 @@ def solve(eqs, limit=200000, D=3, cap=9, ncoord=3):
         for L in letters:
             tv = tuple(val.get(tup[L][t]) for t in range(ncoord))
             if None not in tv:
-                if tv in seen:
+                if (grp[L], tv) in seen:
                     return False
-                seen.add(tv)
+                seen.add((grp[L], tv))
         return all(max(row) <= cap for row in cnt)
 
     def bt(k, maxv):
@@ -97,12 +101,12 @@ def solve(eqs, limit=200000, D=3, cap=9, ncoord=3):
         c = order[k]
         for v in range(min(D, maxv + 2)):
             val[c] = v
-            for (_, t) in cls[c]:
-                cnt[t][v] += 1
+            for (L, t) in cls[c]:
+                cnt[gi[grp[L]] * ncoord + t][v] += 1
             if consistent() and bt(k + 1, max(maxv, v)):
                 return True
-            for (_, t) in cls[c]:
-                cnt[t][v] -= 1
+            for (L, t) in cls[c]:
+                cnt[gi[grp[L]] * ncoord + t][v] -= 1
             del val[c]
         return False
 
