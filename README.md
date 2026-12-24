@@ -37,7 +37,7 @@ every apparent hit is compared with what random letters produce under the same t
 </picture>
 
 Also ruled out:
-- running keys taken from the K1–K3 solutions, the sculpture itself, Howard Carter's *The Tomb of
+- running keys taken from the K1–K3 solutions, the carved text and tableau, Howard Carter's *The Tomb of
   Tut-ankh-Amen* (the source of K3) and the Bible;
 - the Hill cipher, and anything built on a 5×5 square (Playfair, Bifid, four-square);
 - Bifid on a 6×6 square, route ciphers (spirals, snakes, diagonals) with a repeating key, and
@@ -49,10 +49,23 @@ Also ruled out:
   (also mirrored, as seen through the copper), K4's carved 4×31 block, and compass-bearing routes;
 - ciphers that can't turn a letter into itself: position 74 is K→K.
 
-What's left is what 24 letters can't decide: two unknown alphabets at once, long keys, stacked
-layers, or a hand method with no clean mathematical form. More plaintext would decide much of it,
-and so would **K5**, a second 97-letter passage Sanborn made alongside K4, which Paradigm plans to
-release.
+## Where it stands (December 2026)
+
+No solution. Every family above fails for K4 and passes its planted check, and no search has turned
+up anything that random letters don't produce just as often.
+
+What's left is what 24 letters can't decide: two unknown alphabets at once, keys longer than 26,
+stacked layers, wider double transpositions, 11 period/offset cases of conjugated Bifid, or a hand
+method with no clean mathematical form. Too many keys fit 24 letters equally well there, so more
+computing power won't pick out the right one.
+
+Three things would move it:
+- **K5**, a second 97-letter passage Sanborn reportedly made with the same method, which Paradigm
+  plans to release. Two messages under one method roughly double the constraints. Every search here
+  can be rerun on it the day it's public.
+- **More confirmed plaintext.** Even one more released word adds constraints.
+- **A specific idea about the method.** A precise guess (a hand technique, a key source, a way the
+  installation is meant to be read) becomes an exact test in minutes. Open an issue with it.
 
 **[SEARCH.md](SEARCH.md)** has the full account: the method, the assumptions behind every "ruled
 out", each result with its evidence log, guessed-plaintext experiments, and what remains open.
@@ -72,7 +85,7 @@ Python 3 with numpy, and a C compiler.
 |---|---|
 | `kryptos.py` | K4, the known letters, the alphabets, the cipher operations |
 | `*.py` in the root | One search per cipher family (see SEARCH.md §4) |
-| `c/` | The heavy searches in C: transposition, every-column-order, unknown-alphabet solver, annealing |
+| `c/` | The heavy searches in C: transposition, every-column-order, double columnar, unknown-alphabet solver, annealing |
 | `verify.py` | The planted-cipher checks |
 | `checks/` | Random-text calibration, downloads, evidence regeneration |
 | `results/` | The evidence logs SEARCH.md cites |
